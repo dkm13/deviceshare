@@ -1,43 +1,30 @@
-const cron = require('node-cron');
+// cleanup.js (optional local utility — not needed for Vercel P2P deploy)
 const fs = require('fs');
 const path = require('path');
 
 const UPLOAD_DIR = path.join(__dirname, 'uploads');
-const MAX_FILE_AGE_MS = 1 * 60 * 60 * 1000;  // 1 hour in milliseconds
+const MAX_FILE_AGE_MS = 60 * 60 * 1000; // 1 hour
 
-function startCleanupJob() {
-  // Schedule to run every hour at minute 0
-  cron.schedule('0 * * * *', () => {
-    console.log(`[Cleanup] Running cleanup at ${new Date().toLocaleString()}`);
+function cleanupLocalUploads(uploadDir = UPLOAD_DIR, maxAgeMs = MAX_FILE_AGE_MS) {
+  if (!fs.existsSync(uploadDir)) {
+    return;
+  }
 
-    fs.readdir(UPLOAD_DIR, (err, files) => {
-      if (err) {
-        console.error(`[Cleanup] Failed to read directory: ${err.message}`);
-        return;
+  const now = Date.now();
+  const files = fs.readdirSync(uploadDir);
+
+  for (const file of files) {
+    const filePath = path.join(uploadDir, file);
+    try {
+      const stats = fs.statSync(filePath);
+      if (stats.isFile() && now - stats.mtimeMs > maxAgeMs) {
+        fs.unlinkSync(filePath);
+        console.log(`[Cleanup] Deleted old file: ${file}`);
       }
-
-      files.forEach(file => {
-        const filePath = path.join(UPLOAD_DIR, file);
-        fs.stat(filePath, (err, stats) => {
-          if (err) {
-            console.error(`[Cleanup] Failed to get stats for ${file}: ${err.message}`);
-            return;
-          }
-
-          const age = Date.now() - stats.mtimeMs;
-          if (age > MAX_FILE_AGE_MS) {
-            fs.unlink(filePath, err => {
-              if (err) {
-                console.error(`[Cleanup] Failed to delete ${file}: ${err.message}`);
-              } else {
-                console.log(`[Cleanup] Deleted old file: ${file}`);
-              }
-            });
-          }
-        });
-      });
-    });
-  });
+    } catch (err) {
+      console.error(`[Cleanup] Error handling ${file}:`, err.message);
+    }
+  }
 }
 
-module.exports = { startCleanupJob };
+module.exports = { cleanupLocalUploads };
