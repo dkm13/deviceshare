@@ -16,8 +16,8 @@
         <a href="./index.html" class="logo">DeviceShare</a>
         <ul class="nav-links">
           <li>
-            <script type="text/javascript" src="https://storage.ko-fi.com/cdn/widget/Widget_2.js"></script>
-            <script type="text/javascript">kofiwidget2.init('Donate ', '#72a4f2', 'W7W31JKWOX');kofiwidget2.draw();</script>
+            <script type='text/javascript' src='https://storage.ko-fi.com/cdn/widget/Widget_2.js'></script>
+            <script type='text/javascript'>kofiwidget2.init('Donate ', '#72a4f2', 'W7W31JKWOX');kofiwidget2.draw();</script>
           </li>
         </ul>
       </nav>
@@ -38,8 +38,8 @@
         </div>
         <div id="feed" aria-live="polite" aria-relevant="additions"></div>
         <div id="notif" class="notif" style="display:none"></div>
-        <script type="text/javascript" src="https://storage.ko-fi.com/cdn/widget/Widget_2.js"></script>
-        <script type="text/javascript">kofiwidget2.init('Donate ', '#2e5aa6', 'W7W31JKWOX');kofiwidget2.draw();</script>
+        <script type='text/javascript' src='https://storage.ko-fi.com/cdn/widget/Widget_2.js'></script>
+        <script type='text/javascript'>kofiwidget2.init('Donate ', '#2e5aa6', 'W7W31JKWOX');kofiwidget2.draw();</script>
       </div>
     </div>
 
@@ -109,3 +109,279 @@
           <div class="step">
             <div class="step-number">4</div>
             <h3>Receive & Download</h3>
+            <p>Receiver gets and downloads files in real time.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta">
+      <div class="container">
+        <h2>Support/Donate</h2>
+        <p>Support us by donating, and keep this project free for all</p>
+        <script type='text/javascript' src='https://storage.ko-fi.com/cdn/widget/Widget_2.js'></script>
+        <script type='text/javascript'>kofiwidget2.init('Donate ', '#1b1e24', 'W7W31JKWOX');kofiwidget2.draw();</script>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-content">
+        <div class="footer-column first">
+          <h3>DeviceShare</h3>
+          <p>The fastest way to share files between devices without cloud storage.</p>
+        </div>
+        <div class="footer-column">
+          <ul>
+            <li><a href="./index.html#features">About us</a></li>
+            <li><a href="./index.html#how-it-works">How it works</a></li>
+          </ul>
+        </div>
+        <div class="footer-column">
+          <ul>
+            <li><a target="_blank" href="https://ko-fi.com/dkm13">Donate us</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="copyright">
+        <p>© 2026 DeviceShare. Developed by <a class="creator-link" href="https://dibran13.netlify.app/">Dkm 13</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const rawRoomCode = params.get('room');
+    if (!rawRoomCode) {
+      alert('No room code found in URL.');
+      window.location.href = './index.html';
+      throw new Error('No room code');
+    }
+
+    const roomCode = rawRoomCode.trim().toUpperCase();
+    const roomCodeDiv = document.getElementById('room-code');
+    const statusEl = document.getElementById('connection-status');
+    const feedDiv = document.getElementById('feed');
+    const feedPlaceholder = document.getElementById('feed-placeholder');
+    const notif = document.getElementById('notif');
+
+    roomCodeDiv.innerText = `Room Code: ${roomCode}`;
+
+    function setStatus(text) {
+      if (statusEl) statusEl.textContent = text;
+    }
+
+    function showNotif(msg) {
+      notif.textContent = msg;
+      notif.style.display = 'block';
+      notif.style.opacity = '0.97';
+      notif.style.top = '2.5rem';
+      setTimeout(() => {
+        notif.style.opacity = '0';
+        notif.style.top = '1.5rem';
+      }, 1700);
+      setTimeout(() => {
+        notif.style.display = 'none';
+        notif.style.top = '2.5rem';
+      }, 2000);
+    }
+
+    function hidePlaceholder() {
+      if (feedPlaceholder) feedPlaceholder.style.display = 'none';
+    }
+
+    function appendSystemMessage(text) {
+      hidePlaceholder();
+      const div = document.createElement('div');
+      div.className = 'message';
+      div.textContent = text;
+      feedDiv.appendChild(div);
+      feedDiv.scrollTo({ top: feedDiv.scrollHeight, behavior: 'smooth' });
+    }
+
+    function appendMessage(label, text) {
+      hidePlaceholder();
+      const div = document.createElement('div');
+      div.className = 'message';
+
+      const strong = document.createElement('strong');
+      strong.textContent = label;
+      div.appendChild(strong);
+
+      const span = document.createElement('span');
+      span.textContent = text;
+      div.appendChild(span);
+
+      const btns = document.createElement('div');
+      btns.className = 'message-buttons';
+
+      const copyBtn = document.createElement('button');
+      copyBtn.type = 'button';
+      copyBtn.className = 'msg-btn';
+      copyBtn.textContent = 'Copy';
+      copyBtn.onclick = () => {
+        navigator.clipboard.writeText(text).then(() => {
+          copyBtn.textContent = 'Copied!';
+          showNotif('Text copied!');
+          setTimeout(() => (copyBtn.textContent = 'Copy'), 1500);
+        }).catch(() => {
+          showNotif('Could not copy text.');
+        });
+      };
+      btns.appendChild(copyBtn);
+
+      div.appendChild(btns);
+      feedDiv.appendChild(div);
+      feedDiv.scrollTo({ top: feedDiv.scrollHeight, behavior: 'smooth' });
+    }
+
+    function appendFileMessage(fileName, fileUrl, mimeType = '') {
+      hidePlaceholder();
+      const div = document.createElement('div');
+      div.className = 'message';
+
+      const strong = document.createElement('strong');
+      strong.textContent = 'File:';
+      div.appendChild(strong);
+
+      const downloadLink = document.createElement('a');
+      downloadLink.href = fileUrl;
+      downloadLink.download = fileName;
+      downloadLink.className = 'download-link';
+      downloadLink.textContent = fileName;
+      div.appendChild(downloadLink);
+
+      const isImage = mimeType.startsWith('image/') || /\.(jpeg|jpg|png|gif|bmp|webp)$/i.test(fileName);
+      if (isImage) {
+        const img = document.createElement('img');
+        img.src = fileUrl;
+        img.alt = `${fileName} preview`;
+        img.style.marginTop = '0.5rem';
+        div.appendChild(img);
+      }
+
+      const btns = document.createElement('div');
+      btns.className = 'message-buttons';
+
+      const dlBtn = document.createElement('button');
+      dlBtn.type = 'button';
+      dlBtn.className = 'msg-btn';
+      dlBtn.textContent = 'Download';
+      dlBtn.onclick = () => {
+        downloadLink.click();
+        showNotif('File download started!');
+      };
+      btns.appendChild(dlBtn);
+
+      div.appendChild(btns);
+      feedDiv.appendChild(div);
+      feedDiv.scrollTo({ top: feedDiv.scrollHeight, behavior: 'smooth' });
+    }
+
+    function createDevicePeer(customId) {
+      const options = {
+        debug: 1,
+        config: {
+          iceServers: [
+            { urls: 'stun:stun.l.google.com:19302' },
+            { urls: 'stun:stun1.l.google.com:19302' },
+            { urls: 'stun:stun2.l.google.com:19302' }
+          ]
+        }
+      };
+      return customId ? new Peer(customId, options) : new Peer(options);
+    }
+
+    const incomingFiles = new Map();
+    const senderPeerId = `deviceshare-room-${roomCode}`;
+    const peer = createDevicePeer();
+    let openTimeout = null;
+
+    openTimeout = setTimeout(() => {
+      if (!peer.open) {
+        setStatus('Slow signaling response — check Console (F12) or network.');
+      }
+    }, 8000);
+
+    peer.on('open', () => {
+      clearTimeout(openTimeout);
+      setStatus(`Connecting to room ${roomCode}...`);
+      const conn = peer.connect(senderPeerId, { reliable: true });
+
+      conn.on('open', () => {
+        setStatus(`Connected to Sender (${roomCode})`);
+        showNotif('Connected to room!');
+      });
+
+      conn.on('data', (payload) => {
+        if (!payload || typeof payload !== 'object') return;
+
+        if (payload.type === 'text') {
+          appendMessage('Text', payload.text || '');
+          return;
+        }
+
+        if (payload.type === 'file-start') {
+          incomingFiles.set(payload.fileId, {
+            fileName: payload.fileName || 'download',
+            fileType: payload.fileType || '',
+            chunks: []
+          });
+          return;
+        }
+
+        if (payload.type === 'file-chunk') {
+          const entry = incomingFiles.get(payload.fileId);
+          if (entry && payload.chunk) {
+            entry.chunks.push(payload.chunk);
+          }
+          return;
+        }
+
+        if (payload.type === 'file-end') {
+          const entry = incomingFiles.get(payload.fileId);
+          if (entry) {
+            const blob = new Blob(entry.chunks, { type: entry.fileType || 'application/octet-stream' });
+            const blobUrl = URL.createObjectURL(blob);
+            appendFileMessage(entry.fileName, blobUrl, entry.fileType);
+            incomingFiles.delete(payload.fileId);
+          }
+          return;
+        }
+
+        if (payload.type === 'file' && payload.fileUrl && payload.fileName) {
+          appendFileMessage(payload.fileName, payload.fileUrl, payload.fileType || '');
+        }
+      });
+
+      conn.on('close', () => {
+        setStatus('Sender disconnected');
+        appendSystemMessage('Disconnected from sender.');
+      });
+
+      conn.on('error', () => {
+        setStatus('Connection error');
+        appendSystemMessage('Connection error while receiving data.');
+      });
+    });
+
+    peer.on('disconnected', () => {
+      setStatus('Disconnected from signaling server — reconnecting...');
+      if (!peer.destroyed) {
+        peer.reconnect();
+      }
+    });
+
+    peer.on('error', (err) => {
+      clearTimeout(openTimeout);
+      setStatus('Room not available or connection failed');
+      if (err && err.type === 'peer-unavailable') {
+        appendSystemMessage(`Room "${roomCode}" is not active yet. Make sure the sender page is open.`);
+      } else {
+        appendSystemMessage(`Could not connect to peer room (${err && err.type ? err.type : 'error'}).`);
+      }
+    });
+  </script>
+</body>
+</html>
